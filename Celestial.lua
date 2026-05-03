@@ -1,10 +1,57 @@
 -- Celestial | Rivals Script
 -- Made by CyroIsHim x Celestial Studios
 
+-- ── Key Authentication ────────────────────────────────
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local LocalPlayer = Players.LocalPlayer
+
+if not script_key or script_key == "" then
+    error("[Celestial] No key provided. Set script_key before loading.")
+end
+
+local AUTH_URL = "https://your-backend.com/verify" -- replace with your actual API endpoint
+
+local success, response = pcall(function()
+    return HttpService:RequestAsync({
+        Url = AUTH_URL .. "?key=" .. script_key .. "&hwid=" .. game:GetService("RbxAnalyticsService"):GetClientId(),
+        Method = "GET"
+    })
+end)
+
+if not success or not response or response.StatusCode ~= 200 then
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "CelestialAuth"
+    gui.ResetOnSpawn = false
+    gui.Parent = game.CoreGui
+
+    local frame = Instance.new("Frame", gui)
+    frame.Size = UDim2.new(0, 300, 0, 80)
+    frame.Position = UDim2.new(0.5, -150, 0.5, -40)
+    frame.BackgroundColor3 = Color3.fromRGB(13, 13, 18)
+    frame.BorderSizePixel = 0
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 8)
+
+    local stroke = Instance.new("UIStroke", frame)
+    stroke.Color = Color3.fromRGB(239, 68, 68)
+    stroke.Thickness = 1.5
+
+    local label = Instance.new("TextLabel", frame)
+    label.Size = UDim2.new(1, -20, 1, 0)
+    label.Position = UDim2.new(0, 10, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = "❌ Invalid or expired Celestial key.\nGet a key in our Discord."
+    label.TextColor3 = Color3.fromRGB(239, 68, 68)
+    label.TextSize = 13
+    label.Font = Enum.Font.GothamBold
+    label.TextWrapped = true
+
+    task.wait(5)
+    gui:Destroy()
+    error("[Celestial] Invalid or expired key. Script halted.")
+end
 
 -- ── UI Setup ──────────────────────────────────────────
 local ScreenGui = Instance.new("ScreenGui")
